@@ -371,6 +371,8 @@ body.wide-ed .stage>.dock{grid-column:2;grid-row:1/4;height:auto}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--fg-3);opacity:.55;margin:0 auto 14px}
 .sheet-in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sh-r{display:flex;align-items:center;gap:12px;flex:none}   /* a window that saves: a small ✕ to close, « Enregistrer » at the top right */
+.sheet.det .sheet-h{position:sticky;top:-10px;z-index:3;margin:-10px -16px 0;padding:10px 16px 12px;background:#101012;box-shadow:0 1px 0 var(--edge)}   /* the Bilan and the details: their top line stays in view while they scroll */
 .ranks{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .ranks .chip{min-height:52px;min-width:0;padding:0;border-radius:16px;font:600 19px var(--f-disp);letter-spacing:-.04em}
 .ranks .chip.clear{font:600 12.5px var(--f-body);letter-spacing:0}
@@ -2509,7 +2511,8 @@ function renderSheet() {
   if (bOn) {   /* the Bilan: a window over the table; it keeps its scroll when it is redrawn, and when it comes back after a card was picked */
     const old = root.querySelector('.sheet.bil'), y = old ? old.scrollTop : (ui.bilY || 0);
     root.innerHTML = '<div class="scrim" data-act="bilx"></div><div class="sheet det bil" role="dialog" aria-modal="true" aria-label="Bilan de la main"><div class="sheet-in">' +
-      '<div class="sheet-h"><span class="lbl">Bilan de la main</span><button type="button" class="btn sm" data-act="bilx">Fermer</button></div>' + secBilan(simulate(H)) + '</div></div>';
+      '<div class="sheet-h"><span class="lbl">Bilan de la main</span><span class="sh-r"><button type="button" class="hs-x" data-act="bilx" aria-label="Fermer le bilan"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<button type="button" class="btn sm" data-act="save">' + (editingId ? 'Mettre à jour' : 'Enregistrer') + '</button></span></div>' + secBilan(simulate(H)) + '</div></div>';   /* saving is at the top: no need to scroll down to it */
     const nw = root.querySelector('.sheet.bil');
     if (nw) nw.scrollTop = y;
     return;
@@ -3566,7 +3569,8 @@ function tFormBody(f) {
 }
 /* the form lives in a sheet over the page: closing it leaves the person exactly where they were (nothing is redrawn behind it) */
 function tSheetInner(f) {
-  return '<div class="sheet-h"><span class="lbl">' + esc(tTitle(f)) + '</span><button type="button" class="btn ghost sm" data-act="tclose">Fermer</button></div>' +
+  return '<div class="sheet-h"><span class="lbl">' + esc(tTitle(f)) + '</span><span class="sh-r"><button type="button" class="hs-x" data-act="tclose" aria-label="Fermer le formulaire"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+    '<button type="button" class="btn sm" data-act="tsave">Enregistrer</button></span></div>' +   /* saving is at the top as well as at the bottom */
     '<div class="ts-b" id="t-form">' + (f.resumed ? '<p class="hint" style="margin:0">Brouillon repris : ta saisie avait été gardée.</p>' : '') + tFormBody(f) + '</div>' +
     '<div class="ts-f"><p class="hint err" id="t-err" role="alert" hidden></p>' +
       '<button type="button" class="btn" data-act="tsave">Enregistrer</button>' +
